@@ -36,6 +36,12 @@ function M.merge_base(root, ref)
   return (git(root, { 'merge-base', ref, 'HEAD' }))
 end
 
+--- Where `HEAD` forked from `ref`, even if `ref` was amended or rebased since
+--- (found through the reflog of `ref`); the merge base when there is none.
+function M.fork_point(root, ref)
+  return (git(root, { 'merge-base', '--fork-point', ref, 'HEAD' })) or M.merge_base(root, ref)
+end
+
 local function trailer_revision(text)
   return tonumber(text:match('Differential Revision:%s*%S-/D(%d+)') or text:match('Differential Revision:%s*D(%d+)'))
 end
@@ -58,6 +64,16 @@ end
 
 function M.current_branch(root)
   return (git(root, { 'rev-parse', '--abbrev-ref', 'HEAD' }))
+end
+
+--- The branch the current one is stacked on: its upstream, unless that is just
+--- the remote copy of the current branch (as after `git push -u`).
+function M.parent_branch(root)
+  local upstream = git(root, { 'rev-parse', '--abbrev-ref', '@{upstream}' })
+  local branch = M.current_branch(root)
+  if upstream and upstream ~= '' and branch and upstream:sub(-#branch - 1) ~= '/' .. branch then
+    return upstream
+  end
 end
 
 local NAME_STATUS = { A = 'A', M = 'M', T = 'M', D = 'D', R = 'R', C = 'C' }

@@ -103,6 +103,7 @@ Run `:help phorge-review` for the full documentation.
 ## Reviewing local changes (e.g. from Claude Code)
 
 1. Run `:Phab local`. The review shows everything that changed since your branch left
+   its upstream branch (the parent of a stacked branch, e.g. from `arc work`) or else
    `master`, including uncommitted and untracked files. No revision is needed.
 
    - `:Phab local HEAD` shows only uncommitted changes.

@@ -35,6 +35,56 @@ return {
     end,
   },
   {
+    'lists only the changes since the upstream branch of a stacked branch',
+    function()
+      local dir = h.feature_repo()
+      h.git(dir, 'checkout', '-qb', 'child', '--track', 'feature')
+      h.write(dir, 'child.txt', 'child\n')
+      h.git(dir, 'add', '.')
+      h.git(dir, 'commit', '-qm', 'child')
+      vim.cmd('Phab local')
+      h.eq({
+        { status = 'M', path = 'a.txt' },
+        { status = 'A', path = 'child.txt' },
+        { status = 'A', path = 'new.txt' },
+      }, state.files)
+      h.eq(h.git(dir, 'rev-parse', 'feature'), state.base)
+    end,
+  },
+  {
+    'lists only the changes since the commit a stacked branch forked from after its upstream was amended',
+    function()
+      local dir = h.feature_repo()
+      h.git(dir, 'checkout', '-qb', 'child', '--track', 'feature')
+      h.write(dir, 'child.txt', 'child\n')
+      h.git(dir, 'add', 'child.txt')
+      h.git(dir, 'commit', '-qm', 'child')
+      local forked = h.git(dir, 'rev-parse', 'feature')
+      h.git(dir, 'checkout', '-q', 'feature')
+      h.git(dir, 'commit', '-q', '--amend', '-m', 'feature amended')
+      h.git(dir, 'checkout', '-q', 'child')
+      vim.cmd('Phab local')
+      h.eq({
+        { status = 'M', path = 'a.txt' },
+        { status = 'A', path = 'child.txt' },
+        { status = 'A', path = 'new.txt' },
+      }, state.files)
+      h.eq(forked, state.base)
+    end,
+  },
+  {
+    'ignores an upstream that is the remote copy of the branch itself',
+    function()
+      local dir = h.feature_repo()
+      local remote = vim.fn.tempname()
+      h.git(dir, 'init', '-q', '--bare', remote)
+      h.git(dir, 'remote', 'add', 'origin', remote)
+      h.git(dir, 'push', '-qu', 'origin', 'feature')
+      vim.cmd('Phab local')
+      h.eq(h.git(dir, 'merge-base', 'master', 'HEAD'), state.base)
+    end,
+  },
+  {
     'falls back to the next default branch when one has no common history',
     function()
       local dir = h.repo()

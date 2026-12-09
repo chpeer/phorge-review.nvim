@@ -280,8 +280,10 @@ keymaps ~
                                                                  *:Phab-local*
 :Phab local [{ref}]
     Review the working tree, including uncommitted and untracked files,
-    against the branch base: the merge base of `HEAD` with `origin/HEAD`,
-    falling back to `origin/master`, `origin/main`, `master` and `main`.
+    against the branch base: the merge base of `HEAD` with its upstream
+    branch (as set by `arc work` for stacked branches; the remote copy of
+    the branch itself is ignored), else with `origin/HEAD`, falling back
+    to `origin/master`, `origin/main`, `master` and `main`.
     With {ref}, diff against the merge base of `HEAD` with {ref} instead;
     `:Phab local HEAD` shows only uncommitted changes. Phabricator is not
     involved: drafts are kept in `stdpath('state')/phorge-review/` per

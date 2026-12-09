@@ -176,7 +176,8 @@ local function load(id, root, diff_only)
 end
 
 --- Builds a local review of the working tree against the merge base of HEAD
---- with `ref` (default: the default branch). No Conduit involved.
+--- with `ref` (default: the branch's upstream, else the default branch). No
+--- Conduit involved.
 local function load_local(ref, root)
   generation = generation + 1
   local base
@@ -186,7 +187,8 @@ local function load_local(ref, root)
     end
     base = git.merge_base(root, ref)
   else
-    base = resolve_base(root, {})
+    local parent = git.parent_branch(root)
+    base = parent and git.fork_point(root, parent) or resolve_base(root, {})
   end
   if not base then
     return util.notify('could not determine a base commit', vim.log.levels.ERROR)
